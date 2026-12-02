@@ -35,14 +35,18 @@ function iniciarCron(instances) {
       }
 
       const instance = instances.get(instanceId);
-      if (!instance?.client) {
+      if (!instance?.client || instance.status !== "ready") {
         console.warn(
-          `[cron] Instancia '${instanceId}' no disponible o no conectada.`,
+          `[cron] Instancia '${instanceId}' no conectada (estado: ${instance?.status || "inexistente"}), se omite.`,
         );
         return;
       }
 
       for (const factura of data.data) {
+        if (instance.status !== "ready") {
+          console.warn(`[cron] Instancia '${instanceId}' se desconectó, se detiene el envío.`);
+          break;
+        }
         let enviado = "NO";
         let caption  = "";
 
